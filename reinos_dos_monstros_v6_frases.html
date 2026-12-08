@@ -1,0 +1,168 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no"><title>Monstros • Reinos do Conhecimento — V6 | Frases e Leitura</title><style>*{box-sizing:border-box}body{margin:0;background:#eaf5ed;color:#173d35;font:16px system-ui;text-align:center;overscroll-behavior:none}main{max-width:850px;margin:auto;padding:12px}h1{font-size:clamp(19px,5vw,30px);margin:5px}p{margin:6px}canvas{width:100%;display:block;border-radius:18px;background:#bceaff;box-shadow:0 4px 18px #193c3320}button{border:0;border-radius:15px;background:#245e52;color:white;font:bold 20px system-ui;padding:15px;touch-action:none;cursor:pointer;min-width:65px}#controls{display:flex;justify-content:space-between;gap:10px;margin:12px 0}#controls div{display:flex;gap:10px}#jump{background:#ad571f}#overlay{position:fixed;inset:0;background:#183c3977;display:none;place-items:center;padding:18px;z-index:2}#box{background:#fffdf2;border-radius:22px;padding:22px;width:min(440px,100%);box-shadow:0 12px 50px #0003}#answers{display:grid;gap:10px;margin:16px 0}#answers button{font-size:18px}#feedback{min-height:45px;font-weight:600}#restart{font-size:13px;background:#d8e9df;color:#245e52;padding:8px}#roster{display:flex;gap:7px;justify-content:center;margin:8px 0}#roster button{font-size:13px;padding:8px 12px;min-width:0;background:#385f59}#roster button:disabled{opacity:.45}#roster button.active{background:#b66b25;outline:2px solid #f0bb54}body{background:#e9f1e8}#controls button{min-height:58px;min-width:80px}small{display:block;color:#48675e}@media (orientation:landscape) and (max-height:550px){main{max-width: min(850px, 190vh);padding:3px}h1{font-size:16px}canvas{max-height:64vh;object-fit:contain}#controls{margin:4px 0}#controls button{padding:8px;min-height:42px}#hint,small{font-size:11px}#roster{margin:3px}#roster button{padding:4px 8px}#stage{font-size:12px;margin:2px}#box{max-height:94vh;overflow:auto;padding:12px}#box h2{margin:4px}#answers{margin:6px;gap:5px}#answers button{padding:9px}}.read-prompt{display:block;font-size:16px;font-weight:500;margin:4px 0}.read-word{display:block;font-size:clamp(30px,8vw,48px);letter-spacing:2px;color:#244c40;margin:8px 0}#answers.pictures{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#answers button.picture{font-size:clamp(40px,12vw,66px);min-width:0;min-height:110px;padding:8px 4px;background:#f2f5e8;border:2px solid #a4bd96;color:#222;line-height:1.1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px}#answers button.picture:active{background:#d6eacb}.opt-emoji{font-size:clamp(38px,11vw,60px);line-height:1}.opt-label{font-size:13px;font-weight:700;color:#3f5347;padding:0 4px}.read-sentence{display:block;font-size:clamp(24px,6.2vw,36px);font-weight:800;letter-spacing:1px;color:#244c40;margin:8px 0;line-height:1.2} @media(orientation:landscape) and (max-height:550px){.read-word{font-size:32px;margin:3px 0}.read-sentence{font-size:26px;margin:3px 0}.read-prompt{font-size:14px}#answers button.picture{min-height:70px} .opt-emoji{font-size:39px}.opt-label{font-size:11px}#feedback{min-height:24px;margin:4px 0}}</style><main><h1>Monstros • Reinos do Conhecimento</h1><p id="stage"></p><div id="roster"></div><canvas id="game" width="800" height="400" aria-label="Jogo de plataforma"></canvas><div id="controls"><div><button id="left" aria-label="Esquerda">◀</button><button id="right" aria-label="Direita">▶</button></div><button id="jump">↑ PULAR</button></div><p id="hint">Colete cristais e chegue ao portal mágico!</p><small>Toque e segure as setas • No computador: setas e espaço</small><button id="restart">Recomeçar</button></main><div id="overlay"><div id="box"><h2 id="questionTitle"></h2><p id="question"></p><div id="answers"></div><p id="feedback" aria-live="polite"></p></div></div><script>
+const c=document.querySelector('canvas'),g=c.getContext('2d'),$=id=>document.getElementById(id);const stages=[{name:'Floresta encantada',sky:'#bceaff',hill:'#8dce9b',ground:'#548d46'},{name:'Vila dos magos',sky:'#ffe0aa',hill:'#d4b5ec',ground:'#a88357'},{name:'Montanha dos cristais',sky:'#c5dfff',hill:'#a6b8df',ground:'#6786a0'}];const reading=[[
+  {type:'word',text:'SAPO',options:[['🐸','sapo'],['🐟','peixe'],['🦋','borboleta']],answer:0,hint:'SA – PO'},
+  {type:'word',text:'MILHO',options:[['🌽','milho'],['🍎','maçã'],['🥕','cenoura']],answer:0,hint:'MI – LHO'},
+  {type:'phrase',text:'A PIPA DO TITO.',options:[['👦🪁','menino com a pipa'],['👧🪁','menina com a pipa'],['👦⚽','menino com a bola']],answer:0,hint:'Quem é Tito? Procure o menino com a pipa.'},
+  {type:'phrase',text:'A BOLA DA BIA.',options:[['👧⚽','menina com a bola'],['👦⚽','menino com a bola'],['👧🧸','menina com a boneca']],answer:0,hint:'Bia é uma menina. Procure a menina com a bola.'}
+],[
+  {type:'word',text:'CHAVE',options:[['🔑','chave'],['📖','livro'],['🕯️','vela']],answer:0,hint:'CHA – VE'},
+  {type:'word',text:'GALINHA',options:[['🐔','galinha'],['🦆','pato'],['🦉','coruja']],answer:0,hint:'GA – LI – NHA'},
+  {type:'phrase',text:'A CHAVE DO NILO.',options:[['👦🔑','menino com a chave'],['👧🔑','menina com a chave'],['👦📘','menino com o livro']],answer:0,hint:'Nilo é menino. Procure o menino com a chave.'},
+  {type:'phrase',text:'O NINHO DO PASSARINHO.',options:[['🐦🪺','passarinho no ninho'],['🐶🏠','cachorro na casinha'],['🐱🛏️','gato na cama']],answer:0,hint:'Leia NINHO. Procure o passarinho no ninho.'}
+],[
+  {type:'word',text:'COELHO',options:[['🐇','coelho'],['🐱','gato'],['🐕','cachorro']],answer:0,hint:'CO – E – LHO'},
+  {type:'word',text:'ESTRELA',options:[['⭐','estrela'],['🌙','lua'],['☀️','sol']],answer:0,hint:'ES – TRE – LA'},
+  {type:'phrase',text:'O MILHO DA GALINHA.',options:[['🐔🌽','galinha com o milho'],['🐔🥚','galinha com o ovo'],['🐇🥕','coelho com a cenoura']],answer:0,hint:'Leia MILHO e GALINHA. Procure a galinha com o milho.'},
+  {type:'phrase',text:'A MALA DE BIA.',options:[['👧🧳','menina com a mala'],['👦🧳','menino com a mala'],['👧🎒','menina com a mochila']],answer:0,hint:'Bia é menina. Procure a menina com a mala.'}
+]];stages.forEach((s,i)=>s.q=reading[i]);const heroes=['Grom','Thoran','Kael'];let hero=0,unlocked=0;let level=0, qi=0, x=48,y=302,vy=0,grounded=true,face=1,walk=0,cam=0,paused=false,won=false,total=0,coins=[],keys={left:false,right:false};const floor=350,world=1600,blocks=[[350,310,100,40],[670,280,100,70],[1000,310,110,40]];function roster(){ $('roster').replaceChildren();heroes.forEach((n,i)=>{let b=document.createElement('button');b.textContent=(i>unlocked?'🔒 ':'')+n;b.disabled=i>unlocked;b.className=i===hero?'active':'';b.onclick=()=>{if(!paused){hero=i;roster()}};$('roster').append(b)})}function init(){roster();x=75;y=302;vy=0;cam=0;grounded=true;qi=0;paused=false;won=false;keys.left=keys.right=false;coins=[{x:190,y:310},{x:400,y:275},{x:720,y:245},{x:1050,y:275},{x:1320,y:310}];$('overlay').style.display='none';$('stage').textContent=`Fase ${level+1} de 3 • ${stages[level].name}`;$('hint').textContent='Explore o reino, colete cristais e resolva os desafios do portal.'}function rect(x,y,w,h,color,r=0){g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}function ellipse(x,y,rx,ry,color){g.fillStyle=color;g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fill()}function text(t,x,y,size,color){g.fillStyle=color;g.font=`bold ${size}px system-ui`;g.fillText(t,x,y)}function diamond(x,y){g.fillStyle='#ffcc49';g.strokeStyle='#b77924';g.lineWidth=2;g.beginPath();g.moveTo(x,y-13);g.lineTo(x+10,y);g.lineTo(x,y+13);g.lineTo(x-10,y);g.closePath();g.fill();g.stroke()}
+function draw(){let s=stages[level];let sky=g.createLinearGradient(0,0,0,400);sky.addColorStop(0,s.sky);sky.addColorStop(1,'#fff4d1');rect(0,0,800,400,sky);ellipse(680,62,34,34,'#fff4b0');for(let i=0;i<5;i++){let a=i*240-(cam*.18%240);ellipse(a,105,45,15,'#fff9');ellipse(a+30,95,32,24,'#fff9')}for(let i=0;i<7;i++){let a=i*210-(cam*.35%210);ellipse(a,335,160,145+(i%2)*35,s.hill)}g.save();g.translate(0,350);g.scale(1.25,1.25);g.translate(-cam,-350);for(let i=0;i<11;i++){let a=100+i*145;if(level===0){rect(a,215,14,135,'#966b48',5);ellipse(a+7,205,45,60,'#4fa96c');ellipse(a-12,228,27,35,'#65b879')}else if(level===1){rect(a,245,78,105,'#fff1d5',4);g.fillStyle='#a968a8';g.beginPath();g.moveTo(a-8,245);g.lineTo(a+39,195);g.lineTo(a+86,245);g.fill();rect(a+29,305,22,45,'#805949',8);rect(a+10,267,18,20,'#80b5c9',3)}else{g.fillStyle='#8295c8';g.beginPath();g.moveTo(a-40,350);g.lineTo(a+20,175);g.lineTo(a+80,350);g.fill();diamond(a+20,230)}}rect(0,350,world,50,s.ground);rect(0,350,world,8,'#c3dd85');for(let b of blocks){rect(...b,'#99754e',7);rect(b[0],b[1],b[2],9,'#c5dd86',5)}coins.forEach(a=>{if(!a.got)diamond(a.x,a.y+Math.sin(walk/10+a.x)*3)});rect(1460,236,78,114,'#7056a0',30);rect(1471,247,56,103,'#b9a7ff',25);ellipse(1499,291,15,33,'#f5eaff');text('PORTAL',1461,222,17,'#4c367e');g.save();g.translate(x+21,y+55);g.scale(face*1.62,1.62);monster(hero,grounded&&(keys.left||keys.right)?Math.sin(walk/3):0,walk);g.restore();g.restore();rect(12,12,150,36,'#fffdf0',12);diamond(30,30);text('Cristais: '+total,46,36,18,'#345b44')}
+function poly(points,fill,stroke='#30362d',w=1){g.beginPath();points.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=w;g.stroke()}}
+function shade(x,y,r,a,b){let q=g.createRadialGradient(x-r*.3,y-r*.4,1,x,y,r);q.addColorStop(0,a);q.addColorStop(1,b);return q}
+function limb(x1,y1,x2,y2,w,color){g.strokeStyle=color;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()}
+function monster(h,step,walk){
+const bob=Math.sin((walk||0)/10)*0.5;
+ellipse(0,2,34,6,'#23322955');
+if(h===0){
+  // Grom - ogro aventureiro
+  let skin='#6d9441', light='#9ec364', dark='#395128', leather='#7b5a3e', metal='#b48f55';
+  g.save(); g.translate(0,bob);
+  // pernas e pés
+  for(let i of [-1,1]){
+    limb(i*12,-22,i*(14+step*0.9),-4,10,dark);
+    rect(i*9-6,-6,12,17,shade(i*9,0,12,light,dark),4);
+    ellipse(i*(16+step*0.9),12,13,5,'#524130');
+    for(let j=0;j<3;j++)poly([[i*(8+step*0.9)+j*4*(i>0?1:-1),11],[i*(11+step*0.9)+j*4*(i>0?1:-1),11],[i*(10+step*0.9)+j*4*(i>0?1:-1),15]],'#cfbd98',null);
+  }
+  // saia/faldão
+  poly([[-18,-18],[18,-18],[25,2],[8,6],[0,1],[-8,6],[-24,2]],'#5b4432','#2f241d',2);
+  for(let i=-15;i<=15;i+=7) limb(i,-17,i,2,1.4,'#86654a');
+  // tronco
+  ellipse(0,-33,30,28,shade(0,-33,33,light,dark));
+  ellipse(0,-30,16,12,'#87a94f');
+  rect(-25,-46,50,10,shade(0,-40,22,'#9f814f','#4f3a2a'),3);
+  rect(-8,-48,16,14,metal,3);
+  for(let i of [-1,1]){
+    poly([[i*20,-48],[i*31,-58],[i*39,-44],[i*24,-38]],'#7a5a3d','#33281f',2);
+    poly([[i*26,-57],[i*31,-64],[i*35,-57]],'#d7c39d',null);
+  }
+  // braços
+  for(let i of [-1,1]){
+    limb(i*23,-40,i*(35+step*0.6),-19,12,skin);
+    ellipse(i*(37+step*0.6),-17,12,12,shade(i*37,-17,14,light,dark));
+    rect(i*(42+step*0.6)-7,-13,14,9,shade(i*42,-9,8,'#c09b58','#5c472d'),2);
+    limb(i*(37+step*0.6),-6,i*(42+step*0.2),10,10,dark);
+    ellipse(i*(45+step*0.2),12,10,6,'#594430');
+    for(let j=0;j<3;j++)poly([[i*(39+step*0.2)+j*4*(i>0?1:-1),11],[i*(43+step*0.2)+j*4*(i>0?1:-1),11],[i*(41+step*0.2)+j*4*(i>0?1:-1),16]],'#d9c69d',null);
+  }
+  // cabeça
+  ellipse(0,-72,24,24,shade(0,-72,27,'#a7cb6d',dark));
+  ellipse(0,-62,16,10,'#7d9e49');
+  ellipse(-21,-71,8,6,skin); ellipse(21,-71,8,6,skin);
+  poly([[-10,-87],[-18,-96],[-15,-84]],'#4d5f34','#2d391e',1);
+  poly([[10,-87],[18,-96],[15,-84]],'#4d5f34','#2d391e',1);
+  poly([[-16,-82],[-5,-79],[-5,-74],[-16,-76]],'#38482b',null);
+  poly([[16,-82],[5,-79],[5,-74],[16,-76]],'#38482b',null);
+  ellipse(-9,-73,2.4,3.2,'#191d16'); ellipse(9,-73,2.4,3.2,'#191d16');
+  ellipse(0,-67,8,6,'#6b8740');
+  ellipse(-3,-67,1.4,1.4,'#304223'); ellipse(3,-67,1.4,1.4,'#304223');
+  poly([[-13,-58],[13,-58],[11,-50],[4,-48],[0,-45],[-4,-48],[-11,-50]],'#392f26');
+  poly([[-11,-57],[-4,-57],[-7,-48]],'#f3e4bf',null); poly([[11,-57],[4,-57],[7,-48]],'#f3e4bf',null);
+  rect(-6,-45,12,5,'#784634',2);
+  limb(-10,-40,10,-40,2,'#a78a55');
+  g.restore();
+  return;
+}
+if(h===1){
+  // Thoran - guardião cornudo
+  let fur='#a06a3a', light='#d39b57', dark='#5c3d26', metal='#796f97', crystal='#bba2ff';
+  g.save(); g.translate(0,bob);
+  // pernas com cascos
+  for(let i of [-1,1]){
+    limb(i*12,-24,i*(14+step*0.8),-5,11,dark);
+    rect(i*10-6,-7,12,19,shade(i*10,0,12,light,dark),4);
+    ellipse(i*(16+step*0.8),13,12,4,'#453429');
+    poly([[i*(8+step*0.8),12],[i*(20+step*0.8),12],[i*(17+step*0.8),17],[i*(11+step*0.8),17]],'#3b2d24',null);
+  }
+  // tronco e peitoral
+  ellipse(0,-34,31,28,shade(0,-34,34,light,dark));
+  poly([[-22,-50],[22,-50],[24,-17],[0,-10],[-24,-17]],shade(0,-35,28,'#9f8864','#473b2f'),'#2c2621',2);
+  for(let i=0;i<3;i++) limb(-18,-46+i*10,18,-46+i*10,1.5,'#ceb387');
+  poly([[-7,-48],[7,-48],[4,-18],[-4,-18]],'#cfb27a','#52412f',1.5);
+  // braços
+  for(let i of [-1,1]){
+    limb(i*23,-42,i*(33+step*0.5),-19,12,fur);
+    ellipse(i*(35+step*0.5),-17,12,13,shade(i*35,-17,15,light,dark));
+    limb(i*(35+step*0.5),-6,i*(41+step*0.25),10,10,dark);
+    ellipse(i*(44+step*0.25),12,9,6,'#4d392e');
+  }
+  // martelo cristal
+  limb(38,-14,49,8,6,'#53443a');
+  poly([[43,0],[62,-6],[72,8],[60,21],[40,15]],metal,'#413a51',2);
+  poly([[44,1],[53,-12],[61,-1]],'#d8ceff',null); poly([[59,20],[66,6],[49,17]],'#a58eff',null);
+  // cabeça / chifres
+  ellipse(0,-73,24,23,shade(0,-73,27,light,dark));
+  ellipse(0,-64,17,12,'#c3884d');
+  for(let i of [-1,1]){
+    poly([[i*12,-78],[i*24,-100],[i*48,-95],[i*57,-75],[i*45,-85],[i*30,-85],[i*17,-69]],'#d8aa61','#7c522d',2);
+    for(let j=0;j<4;j++)limb(i*(25+j*6),-89+(j%2)*2,i*(30+j*6),-95+(j%2)*2,1.3,'#91622f');
+    ellipse(i*22,-70,7,6,fur);
+  }
+  poly([[-16,-84],[-3,-79],[-3,-74],[-16,-76]],'#4b3524',null); poly([[16,-84],[3,-79],[3,-74],[16,-76]],'#4b3524',null);
+  ellipse(-9,-73,2.4,3.3,'#1d1d1c'); ellipse(9,-73,2.4,3.3,'#1d1d1c');
+  ellipse(0,-66,10,7,'#dfae72'); ellipse(-3,-66,1.4,1.5,'#533924'); ellipse(3,-66,1.4,1.5,'#533924');
+  poly([[-13,-60],[13,-60],[8,-50],[-8,-50]],'#3e2d23');
+  poly([[-10,-59],[-4,-59],[-7,-51]],'#f1e1bb',null); poly([[10,-59],[4,-59],[7,-51]],'#f1e1bb',null);
+  // pequena cauda/fio de pelo
+  limb(-20,-18,-28,-1,3,fur); poly([[-30,1],[-24,-3],[-24,5]],'#654229',null);
+  g.restore();
+  return;
+}
+// Kael - manticora
+let fur='#985a34', light='#dfaf74', dark='#5f3924', feather1='#3d7468', feather2='#5d9986';
+g.save(); g.translate(0,bob);
+// patas traseiras e dianteiras
+for(let i of [-1,1]){
+  let px=i<0?-13:10;
+  limb(px,-21,px+step*i*0.6,-2,10,dark);
+  rect(px-6,-5,12,18,shade(px,2,12,light,dark),4);
+  ellipse(px+step*i*0.6,14,12,5,'#4d392d');
+  for(let j=0;j<3;j++)poly([[px-4+j*4,13],[px+j*4,13],[px-2+j*4,17]],'#d5c3a0',null);
+}
+ellipse(-6,-30,31,19,shade(-6,-30,35,light,dark));
+ellipse(-18,-27,11,9,'#c48d5c');
+for(let i=0;i<6;i++) limb(-26+i*6,-36,-18+i*5,-22,1.4,'#bf8357');
+// asas
+for(let side of [-1,1]){
+  let pts=[];
+  for(let i=0;i<7;i++){
+    let x=side*(8+i*7), y=-48-i*6+(i%2?2:0);
+    pts.push([[side*2,-41],[x,y],[side*(x/Math.abs(x))*Math.abs(x-7),y+24], [side*8,-20]].flat());
+  }
+  for(let i=0;i<7;i++){
+    let x=side*(12+i*7), y=-44-i*6+(i%2?2:0);
+    poly([[side*4,-39],[x,y],[x-side*2,y+19],[side*9,-20]],i%2?feather1:feather2,'#29473f',1.2);
+    limb(side*8,-37,x-side*1.5,y+8,1,'#9fc1b4');
+  }
+}
+// pescoço e cabeça
+ellipse(18,-40,20,21,shade(18,-40,24,light,dark));
+for(let i=0;i<10;i++){
+  let a=i*Math.PI*2/10;
+  poly([[7,-47],[7+Math.cos(a)*22,-47+Math.sin(a)*24],[10+Math.cos(a+.4)*15,-47+Math.sin(a+.4)*16]],'#974f31','#6d351f',1);
+}
+ellipse(29,-43,15,16,'#d7b078');
+ellipse(40,-39,8.5,6.5,'#e6c38f');
+ellipse(46,-41,4.2,3.2,'#27251f');
+ellipse(33,-45,3,3,'#f1c04d'); ellipse(33.4,-45,1.3,1.8,'#1d201a');
+poly([[37,-35],[42,-35],[39,-29]],'#f3e4bc',null);
+for(let i=0;i<3;i++){ellipse(39+i*2,-36+i%2,1,1,'#755230'); limb(38,-35+i*2,49,-33+i*3,1,'#755230');}
+// cauda escorpião
+limb(-25,-28,-45,-44,5,'#8b5633');
+limb(-45,-44,-55,-61,4,'#8b5633');
+poly([[-58,-70],[-50,-64],[-56,-56],[-65,-61]],'#355e50','#223830',1.5);
+// patas dianteiras extras para leitura
+limb(5,-22,8,-2,8,dark); ellipse(9,14,10,5,'#50392d');
+for(let j=0;j<3;j++)poly([[4+j*4,13],[8+j*4,13],[6+j*4,17]],'#d5c3a0',null);
+g.restore();
+}function jump(){if(grounded&&!paused){vy=hero===2?-15:-12.7;grounded=false}}function tick(now){if(!paused){walk++;let dx=(Number(keys.right)-Number(keys.left))*4.2;if(dx)face=Math.sign(dx);x=Math.max(0,Math.min(world-42,x+dx));let old=y+48;vy+=.52;y+=vy;grounded=false;let top=floor;for(let b of blocks)if(x+36>b[0]&&x+6<b[0]+b[2]&&old<=b[1]+2&&y+48>=b[1]&&vy>=0)top=Math.min(top,b[1]);if(y+48>=top&&vy>=0){y=top-48;vy=0;grounded=true}for(let b of blocks){if(y+47>b[1]&&y<b[1]+b[3]&&x+36>b[0]&&x+6<b[0]+b[2]){if(dx>0)x=b[0]-36;if(dx<0)x=b[0]+b[2]-6}}coins.forEach(a=>{if(!a.got&&Math.abs(x+21-a.x)<28&&Math.abs(y+22-a.y)<40){a.got=true;total++}});cam=Math.max(0,Math.min(world-640,x-210));if(x>1450)quiz()}draw();requestAnimationFrame(tick)}
+function quiz(){paused=true;keys.left=keys.right=false;$('overlay').style.display='grid';let q=stages[level].q[qi];$('questionTitle').textContent='🔮 Desafio de leitura '+(qi+1)+'/'+stages[level].q.length;$('question').replaceChildren();let prompt=document.createElement('span');prompt.className='read-prompt';prompt.textContent=q.type==='phrase'?'Leia a frase e toque na figura certa':'Leia e toque na figura certa';let main=document.createElement(q.type==='phrase'?'span':'strong');main.className=q.type==='phrase'?'read-sentence':'read-word';main.textContent=q.text;$('question').append(prompt,main);$('feedback').textContent='';$('answers').replaceChildren();$('answers').className='pictures';let options=q.options.map((a,i)=>({a,i}));for(let i=options.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]]}options.forEach(({a,i})=>{let b=document.createElement('button');b.className='picture';b.setAttribute('aria-label',a[1]);b.innerHTML='<span class="opt-emoji">'+a[0]+'</span><span class="opt-label">'+a[1]+'</span>';b.onclick=()=>{if(i!==q.answer){$('feedback').textContent='Tente outra vez! '+q.hint;return}$('feedback').textContent='✨ Muito bem! Você acertou!';$('answers').replaceChildren();$('answers').className='';let next=document.createElement('button');next.textContent=qi+1<stages[level].q.length?'Próximo desafio':level<2?'Desbloquear '+heroes[level+1]+' ✨':'Ver recompensa';next.onclick=()=>{if(qi+1<stages[level].q.length){qi++;quiz()}else if(level<2){level++;unlocked=Math.max(unlocked,level);hero=level;init();$('hint').textContent='Novo monstro desbloqueado: '+heroes[hero]+'!'}else{finish()}};$('answers').append(next)};$('answers').append(b)})}function finish(){won=true;$('questionTitle').textContent='🏆 Guardião da leitura!';$('question').textContent='Você explorou os três reinos e resolveu 12 desafios de leitura!';$('feedback').textContent='Cristais coletados: '+total;$('answers').replaceChildren();let b=document.createElement('button');b.textContent='Jogar novamente';b.onclick=restart;$('answers').append(b)}function restart(){level=0;total=0;hero=0;unlocked=0;init()}for(let k of ['left','right']){let b=$(k);b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[k]=true};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>keys[k]=false}$('jump').onpointerdown=e=>{e.preventDefault();jump()};document.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' '].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft')keys.left=true;if(e.key==='ArrowRight')keys.right=true;if(e.key==='ArrowUp'||e.key===' ')jump()});document.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')keys.left=false;if(e.key==='ArrowRight')keys.right=false});window.addEventListener('blur',()=>keys.left=keys.right=false);$('restart').onclick=restart;init();tick();</script></html>
